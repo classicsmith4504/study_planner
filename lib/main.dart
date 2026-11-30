@@ -1,6 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'database_helper.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initDatabase();
+
+  runApp(const MyApp());
+
   runApp(const MyApp());
 }
 
@@ -137,11 +143,21 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   // ===================== LOGIC =====================
-  final List<Map<String, dynamic>> goals = [
-    {'subject': 'Mobile Application', 'hours': 5, 'done': false},
-    {'subject': 'English', 'hours': 2, 'done': false},
-    {'subject': 'Networking N+', 'hours': 3, 'done': false},
-  ];
+ final List<Map<String, dynamic>> goals = [];
+
+@override
+void initState() {
+  super.initState();
+  loadGoals(); // initState can't be async, so call an async function
+}
+
+Future<void> loadGoals() async {
+  final saved = await getGoals();
+  setState(() {
+    goals.clear();
+    goals.addAll(saved);
+  });
+}
 
   int get totalHours {
     return goals.fold<int>(0, (sum, goal) => sum + (goal['hours'] as int));
@@ -162,12 +178,13 @@ class _HomeScreenState extends State<HomeScreen> {
       MaterialPageRoute(builder: (context) => const AddGoalScreen()),
     );
 
-    // result is null if the user just pressed back
     if (result != null) {
-      setState(() {
-        goals.add(result);
-      });
-    }
+  final id = await insertGoal(result);
+  result['id'] = id;
+  setState(() {
+    goals.add(result);
+  });
+}
   }
 
   void toggleGoal(int index) {
