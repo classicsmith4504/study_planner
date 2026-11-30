@@ -187,18 +187,20 @@ Future<void> loadGoals() async {
 }
   }
 
-  void toggleGoal(int index) {
-    setState(() {
-      goals[index]['done'] = !goals[index]['done'];
-    });
-  }
+  Future<void> toggleGoal(int index) async {
+  final newDone = !goals[index]['done'];
+  await updateGoal(goals[index]['id'], newDone);
+  setState(() {
+    goals[index]['done'] = newDone;
+  });
+}
 
-  void deleteGoal(int index) {
-    setState(() {
-      goals.removeAt(index);
-    });
-  }
-  // =================================================
+  Future<void> removeGoal(int index) async {
+  await deleteGoal(goals[index]['id']);
+  setState(() {
+    goals.removeAt(index);
+  });
+}
 
   @override
   Widget build(BuildContext context) {
@@ -251,7 +253,7 @@ Future<void> loadGoals() async {
                           // CONNECTION 2: UI calls LOGIC (delete)
                           trailing: IconButton(
                             icon: const Icon(Icons.delete),
-                            onPressed: () => deleteGoal(index),
+                            onPressed: () => removeGoal(index),
                           ),
                         ),
                       );
